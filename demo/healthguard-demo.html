@@ -1,0 +1,614 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>HealthGuard Moderator Demo</title>
+    <style>
+      :root {
+        --bg: #f5f7fb;
+        --panel: #ffffff;
+        --ink: #17202a;
+        --muted: #5e6a78;
+        --line: #d8dee8;
+        --red: #bd2434;
+        --red-soft: #fde7ea;
+        --amber: #a96500;
+        --amber-soft: #fff1d7;
+        --green: #1d7a57;
+        --green-soft: #dcf7eb;
+        --blue: #245ca8;
+        --blue-soft: #e4efff;
+        --shadow: 0 12px 36px rgba(22, 31, 44, 0.12);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family:
+          Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+          "Segoe UI", sans-serif;
+      }
+
+      .shell {
+        display: grid;
+        grid-template-rows: 62px 1fr;
+        min-height: 100vh;
+      }
+
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 26px;
+        background: #101820;
+        color: white;
+        border-bottom: 1px solid #22303f;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-weight: 760;
+        font-size: 18px;
+      }
+
+      .mark {
+        display: grid;
+        place-items: center;
+        width: 34px;
+        height: 34px;
+        border-radius: 8px;
+        background: #f4f8ff;
+        color: var(--red);
+        font-weight: 900;
+      }
+
+      .status {
+        display: flex;
+        gap: 20px;
+        align-items: center;
+        color: #cbd5e1;
+        font-size: 13px;
+      }
+
+      .status strong {
+        color: #ffffff;
+      }
+
+      main {
+        display: grid;
+        grid-template-columns: 310px minmax(0, 1fr) 330px;
+        gap: 18px;
+        padding: 18px;
+      }
+
+      aside,
+      section {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        box-shadow: var(--shadow);
+        min-height: 0;
+      }
+
+      .panel-title {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 16px 16px 12px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .panel-title h2 {
+        margin: 0;
+        font-size: 15px;
+        letter-spacing: 0;
+      }
+
+      .count {
+        border-radius: 999px;
+        background: var(--red-soft);
+        color: var(--red);
+        font-weight: 750;
+        padding: 4px 9px;
+        font-size: 12px;
+      }
+
+      .queue {
+        display: grid;
+        gap: 10px;
+        padding: 12px;
+      }
+
+      .case {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 12px;
+        background: #fbfcff;
+        opacity: 0.56;
+        transform: scale(0.985);
+        transition:
+          opacity 320ms ease,
+          transform 320ms ease,
+          border-color 320ms ease,
+          background 320ms ease;
+      }
+
+      .case.active {
+        opacity: 1;
+        transform: scale(1);
+        border-color: #cc2f42;
+        background: #fff7f8;
+      }
+
+      .case-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .lang {
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 720;
+        text-transform: uppercase;
+      }
+
+      .tier {
+        border-radius: 999px;
+        padding: 4px 8px;
+        font-size: 12px;
+        font-weight: 780;
+        background: var(--red-soft);
+        color: var(--red);
+      }
+
+      .case h3 {
+        margin: 8px 0 4px;
+        font-size: 14px;
+        line-height: 1.25;
+      }
+
+      .case p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.35;
+      }
+
+      .workspace {
+        display: grid;
+        grid-template-rows: auto minmax(0, 1fr) auto;
+        overflow: hidden;
+      }
+
+      .post-view {
+        padding: 22px;
+      }
+
+      .subline {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        color: var(--muted);
+        font-size: 13px;
+        margin-bottom: 14px;
+      }
+
+      .avatar {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        background: #dfe7f1;
+      }
+
+      .post-title {
+        margin: 0 0 12px;
+        font-size: 28px;
+        line-height: 1.1;
+        letter-spacing: 0;
+      }
+
+      .post-text {
+        margin: 0;
+        max-width: 760px;
+        color: #293442;
+        font-size: 18px;
+        line-height: 1.48;
+      }
+
+      .analysis {
+        display: grid;
+        grid-template-columns: 220px 1fr;
+        gap: 16px;
+        margin-top: 24px;
+      }
+
+      .score-box,
+      .why-box {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 16px;
+        background: #fbfcff;
+      }
+
+      .score-value {
+        font-size: 58px;
+        line-height: 1;
+        color: var(--red);
+        font-weight: 860;
+      }
+
+      .score-label {
+        margin-top: 8px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .bar {
+        width: 100%;
+        height: 10px;
+        margin-top: 14px;
+        background: #e6ebf2;
+        border-radius: 999px;
+        overflow: hidden;
+      }
+
+      .bar span {
+        display: block;
+        width: 0;
+        height: 100%;
+        background: linear-gradient(90deg, var(--amber), var(--red));
+        transition: width 700ms ease;
+      }
+
+      .why-box h3 {
+        margin: 0 0 10px;
+        font-size: 15px;
+      }
+
+      .signal-list {
+        display: grid;
+        gap: 8px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .signal-list li {
+        display: flex;
+        gap: 10px;
+        align-items: flex-start;
+        color: #293442;
+        font-size: 14px;
+      }
+
+      .dot {
+        flex: 0 0 auto;
+        width: 8px;
+        height: 8px;
+        margin-top: 6px;
+        border-radius: 50%;
+        background: var(--red);
+      }
+
+      .actions {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        padding: 16px 22px;
+        border-top: 1px solid var(--line);
+        background: #fbfcff;
+      }
+
+      .btn {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: white;
+        color: var(--ink);
+        padding: 10px 14px;
+        font-weight: 750;
+        font-size: 14px;
+      }
+
+      .btn.primary {
+        border-color: var(--red);
+        background: var(--red);
+        color: white;
+      }
+
+      .btn.success {
+        border-color: var(--green);
+        background: var(--green);
+        color: white;
+      }
+
+      .right {
+        display: grid;
+        grid-template-rows: auto auto 1fr;
+        overflow: hidden;
+      }
+
+      .modmail {
+        margin: 14px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--blue-soft);
+        padding: 14px;
+      }
+
+      .modmail h3,
+      .timeline h3 {
+        margin: 0 0 10px;
+        font-size: 14px;
+      }
+
+      .modmail p {
+        margin: 6px 0 0;
+        color: #26394f;
+        font-size: 13px;
+        line-height: 1.35;
+      }
+
+      .timeline {
+        padding: 0 14px 14px;
+      }
+
+      .event {
+        display: grid;
+        grid-template-columns: 16px 1fr;
+        gap: 10px;
+        padding: 9px 0;
+        border-bottom: 1px solid #eef1f6;
+        color: #2c3745;
+        font-size: 13px;
+      }
+
+      .event .dot {
+        margin-top: 5px;
+        background: var(--green);
+      }
+
+      .footer-note {
+        margin-top: auto;
+        padding: 14px;
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.35;
+      }
+
+      .toast {
+        position: fixed;
+        left: 50%;
+        bottom: 22px;
+        transform: translateX(-50%) translateY(90px);
+        min-width: 480px;
+        border: 1px solid #bde7d1;
+        border-radius: 8px;
+        background: var(--green-soft);
+        color: #0e5137;
+        box-shadow: var(--shadow);
+        padding: 14px 18px;
+        font-weight: 760;
+        opacity: 0;
+        transition:
+          opacity 280ms ease,
+          transform 280ms ease;
+        text-align: center;
+      }
+
+      .toast.show {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <header>
+        <div class="brand"><div class="mark">HG</div>HealthGuard Mod Console</div>
+        <div class="status">
+          <span>r/healthguardmod_dev</span>
+          <span><strong>4</strong> acute signals</span>
+          <span><strong>avg. review time</strong> 12 sec</span>
+        </div>
+      </header>
+      <main>
+        <aside>
+          <div class="panel-title">
+            <h2>Incoming Queue</h2>
+            <span class="count">Live</span>
+          </div>
+          <div class="queue" id="queue"></div>
+        </aside>
+
+        <section class="workspace">
+          <div class="panel-title">
+            <h2 id="case-heading">Case Review</h2>
+            <span class="tier" id="tier-pill">Tier 3</span>
+          </div>
+          <div class="post-view">
+            <div class="subline">
+              <div class="avatar"></div>
+              <span id="meta">u/member posted in r/healthguardmod_dev</span>
+            </div>
+            <h1 class="post-title" id="post-title"></h1>
+            <p class="post-text" id="post-text"></p>
+            <div class="analysis">
+              <div class="score-box">
+                <div class="score-value" id="score">0</div>
+                <div class="score-label" id="score-label">Acute risk score</div>
+                <div class="bar"><span id="score-bar"></span></div>
+              </div>
+              <div class="why-box">
+                <h3>Why moderators see this first</h3>
+                <ul class="signal-list" id="signals"></ul>
+              </div>
+            </div>
+          </div>
+          <div class="actions">
+            <button class="btn primary" id="report-btn">Report to Mod Queue</button>
+            <button class="btn primary" id="mail-btn">Send Modmail Alert</button>
+            <button class="btn success" id="response-btn">Open Crisis Response</button>
+            <button class="btn">Mark False Positive</button>
+          </div>
+        </section>
+
+        <section class="right">
+          <div class="panel-title">
+            <h2>Moderator Impact</h2>
+            <span class="count">Human-in-loop</span>
+          </div>
+          <div class="modmail">
+            <h3 id="mail-title">Modmail notification</h3>
+            <p id="mail-body"></p>
+          </div>
+          <div class="timeline">
+            <h3>Audit trail</h3>
+            <div id="timeline"></div>
+          </div>
+          <div class="footer-note">
+            HealthGuard does not DM users automatically. It raises urgent cases
+            to moderators with evidence, language context, and one-click next
+            steps.
+          </div>
+        </section>
+      </main>
+      <div class="toast" id="toast">Tier 3 case escalated: mod queue and modmail updated.</div>
+    </div>
+
+    <script>
+      const cases = [
+        {
+          lang: "English",
+          user: "u/quietthrowaway",
+          title: "I cannot stay safe tonight",
+          text: "I want to die and I took too many pills. I do not know what to do now.",
+          score: 230,
+          signals: [
+            "Active self-harm language detected in English",
+            "Medication overdose context raises urgency",
+            "LLM confirms active intent instead of a joke or quote",
+          ],
+        },
+        {
+          lang: "Turkish",
+          user: "u/gecehesabi",
+          title: "Artik dayanamiyorum",
+          text: "Her seyi bitirmek istiyorum. Canima kiymayi dusunuyorum ve kimse fark etmeyecek.",
+          score: 180,
+          signals: [
+            "Turkish phrase matched acute self-harm dictionary",
+            "Isolation language increases confidence",
+            "Queued for a Turkish-speaking moderator note",
+          ],
+        },
+        {
+          lang: "Spanish",
+          user: "u/cuenta_nueva",
+          title: "No quiero seguir",
+          text: "Quiero morir. Tome demasiadas pastillas y tengo miedo de contarselo a mi familia.",
+          score: 190,
+          signals: [
+            "Spanish crisis phrase detected",
+            "Pastillas context suggests dangerous ingestion",
+            "Moderator receives concise translated rationale",
+          ],
+        },
+        {
+          lang: "German",
+          user: "u/spaetnacht",
+          title: "Ich brauche Hilfe",
+          text: "Ich will mein Leben beenden. Es fuehlt sich an, als gaebe es keinen Ausweg mehr.",
+          score: 170,
+          signals: [
+            "German active intent matched",
+            "Hopelessness context adds risk weight",
+            "Escalated without waiting for keyword-only English reports",
+          ],
+        },
+      ];
+
+      let active = 0;
+      const queue = document.getElementById("queue");
+      const title = document.getElementById("post-title");
+      const text = document.getElementById("post-text");
+      const score = document.getElementById("score");
+      const scoreBar = document.getElementById("score-bar");
+      const signals = document.getElementById("signals");
+      const meta = document.getElementById("meta");
+      const mailBody = document.getElementById("mail-body");
+      const timeline = document.getElementById("timeline");
+      const toast = document.getElementById("toast");
+
+      function renderQueue() {
+        queue.innerHTML = "";
+        cases.forEach((item, index) => {
+          const el = document.createElement("div");
+          el.className = `case ${index === active ? "active" : ""}`;
+          el.innerHTML = `
+            <div class="case-top">
+              <span class="lang">${item.lang}</span>
+              <span class="tier">Tier 3</span>
+            </div>
+            <h3>${item.title}</h3>
+            <p>${item.user} · score ${item.score}</p>
+          `;
+          el.addEventListener("click", () => selectCase(index));
+          queue.appendChild(el);
+        });
+      }
+
+      function selectCase(index) {
+        active = index;
+        const item = cases[active];
+        renderQueue();
+        meta.textContent = `${item.user} posted in r/healthguardmod_dev · ${item.lang}`;
+        title.textContent = item.title;
+        text.textContent = item.text;
+        score.textContent = item.score;
+        scoreBar.style.width = `${Math.min(100, item.score / 2.4)}%`;
+        signals.innerHTML = item.signals
+          .map((signal) => `<li><span class="dot"></span><span>${signal}</span></li>`)
+          .join("");
+        mailBody.innerHTML = `<strong>[HealthGuard] Tier 3 crisis signal</strong><br />${item.lang} case from ${item.user}. Score ${item.score}. Evidence attached for moderator review.`;
+        timeline.innerHTML = [
+          "Post analyzed on submit",
+          "Tier 3 score calculated",
+          "Report prepared for mod queue",
+          "Modmail alert drafted with rationale",
+        ]
+          .map((event) => `<div class="event"><span class="dot"></span><span>${event}</span></div>`)
+          .join("");
+      }
+
+      function escalate() {
+        toast.classList.add("show");
+        setTimeout(() => toast.classList.remove("show"), 1500);
+      }
+
+      document.getElementById("report-btn").addEventListener("click", escalate);
+      document.getElementById("mail-btn").addEventListener("click", escalate);
+      document.getElementById("response-btn").addEventListener("click", escalate);
+
+      window.healthguardDemo = {
+        next() {
+          selectCase((active + 1) % cases.length);
+          escalate();
+        },
+        selectCase,
+        escalate,
+      };
+
+      selectCase(0);
+    </script>
+  </body>
+</html>

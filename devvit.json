@@ -1,0 +1,45 @@
+{
+  "$schema": "https://developers.reddit.com/schema/config-file.v1.json",
+  "name": "healthguardmod",
+  "server": {
+    "dir": "dist/server",
+    "entry": "index.cjs"
+  },
+  "menu": {
+    "items": [
+      {
+        "label": "Kriz Prosedürü Başlat (HealthGuard)",
+        "description": "Gönderiyi riskli olarak işaretle ve kriz müdahale aksiyonlarını çalıştır.",
+        "location": "post",
+        "forUserType": "moderator",
+        "endpoint": "/internal/menu/healthguard-escalate"
+      },
+      {
+        "label": "Güvenli İşaretle (HealthGuard)",
+        "description": "Bu içeriğin yanlış-pozitif olduğunu motora bildir.",
+        "location": "post",
+        "forUserType": "moderator",
+        "endpoint": "/internal/menu/healthguard-ignore"
+      }
+    ]
+  },
+  "forms": {
+    "mopComment": "/internal/form/mop-comment-submit",
+    "mopPost": "/internal/form/mop-post-submit"
+  },
+  "triggers": {
+    "onAppInstall": "/internal/triggers/on-app-install",
+    "onPostSubmit": "/internal/triggers/on-post-submit",
+    "onCommentSubmit": "/internal/triggers/on-comment-submit"
+  },
+  "scripts": {
+    "build": "esbuild src/index.ts --bundle --platform=node --target=node20 --outfile=dist/server/index.cjs --format=cjs --external:@devvit/public-api --external:@devvit/web",
+    "dev": "esbuild src/index.ts --bundle --platform=node --target=node20 --outfile=dist/server/index.cjs --format=cjs --watch"
+  },
+  "permissions": {
+    "reddit": true
+  },
+  "dev": {
+    "subreddit": "healthguardmod_dev"
+  }
+}
